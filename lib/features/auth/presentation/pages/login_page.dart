@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/auth_provider.dart';
+import '../widgets/auth_message_box.dart';
+import '../widgets/loading_overlay.dart';
+import 'register_page.dart';
+
+class LoginPage extends StatefulWidget {
+  static const String routeName = '/login';
+
+  const LoginPage({super.key});
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final formKey = GlobalKey<FormState>();
+
+  final usernameController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  bool obscurePassword = true;
+
+  @override
+  void dispose() {
+    usernameController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    FocusScope.of(context).unfocus();
+
+    if (!formKey.currentState!.validate()) return;
+
+    final authProvider = context.read<AuthProvider>();
+
+    final success = await authProvider.login(
+      username: usernameController.text.trim(),
+      password: passwordController.text.trim(),
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Inicio de sesión correcto.'),
+        ),
+      );
+
+      // Cuando tengas el CRUD de mensajes:
+      // Navigator.pushReplacementNamed(context, '/messages');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authProvider = context.watch<AuthProvider>();
+
+    return LoadingOverlay(
+      isLoading: authProvider.isLoading,
+      message: 'Iniciando sesión...',
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 430),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.chat_bubble_rounded,
+                            size: 64,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Mensajería',
+                            style: Theme.of(context).textTheme.headlineMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Inicia sesión para continuar',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: 24),
+
+                          if (authProvider.errorMessage != null) ...[
+                            AuthMessageBox(
+                              message: authProvider.errorMessage!,
+                              isError: true,
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+
+                          if (authProvider.successMessage != null) ...[
+                            AuthMessageBox(
+                              message: authProvider.successMessage!,
+                              isError: false,
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+
+                          TextFormField(
+                            controller: usernameController,
+                            enabled: !authProvider.isLoading,
+                            decoration: const InputDecoration(
+                              labelText: 'Nombre de usuario',
+                              prefixIcon: Icon(Icons.person_outline),
+                            ),
+                            validator: (value) {
+                              final username = value?.trim() ?? '';
+
+                              if (username.isEmpty) {
+                                return 'Ingresa tu nombre de usuario.';
+                              }
+
+                              if (username.length < 3) {
+                                return 'El usuario debe tener al menos 3 caracteres.';
+                              }
+
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 16),
+
+                          TextFormField(
+                            controller: passwordController,
+                            obscureText: obscurePassword,
+                            enabled: !authProvider.isLoading,
+                            decoration: InputDecoration(
+                              labelText: 'Contraseña',
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              suffixIcon: IconButton(
+                                onPressed: authProvider.isLoading
+                                    ? null
+                                    : () {
+                                        setState(() {
+                                          obscurePassword = !obscurePassword;
+                                        });
+                                      },
+                                icon: Icon(
+                                  obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                              ),
+                            ),
+                            validator: (value) {
+                              final password = value?.trim() ?? '';
+
+                              if (password.isEmpty) {
+                                return 'Ingresa tu contraseña.';
+                              }
+
+                              if (password.length < 6) {
+                                return 'La contraseña debe tener al menos 6 caracteres.';
+                              }
+
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 22),
+
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              onPressed:
+                                  authProvider.isLoading ? null : _submit,
+                              child: const Text('Iniciar sesión'),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+
+                          TextButton(
+                            onPressed: authProvider.isLoading
+                                ? null
+                                : () {
+                                    context.read<AuthProvider>().clearMessages();
+
+                                    Navigator.pushNamed(
+                                      context,
+                                      RegisterPage.routeName,
+                                    );
+                                  },
+                            child: const Text('Crear cuenta'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
