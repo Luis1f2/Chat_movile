@@ -6,7 +6,7 @@ class SearchUsersUseCase {
 
   SearchUsersUseCase(this.repository);
 
-  Future<List<FriendUser>> call(String username) {
+  Future<List<FriendUser>> call(String username) async {
     return repository.searchUsers(username);
   }
 }

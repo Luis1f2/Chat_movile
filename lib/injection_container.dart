@@ -1,6 +1,7 @@
 import 'package:http/http.dart' as http;
 
 import 'core/http_client.dart';
+import 'core/session/auth_session_store.dart';
 
 import 'features/auth/data/datasources/remote/auth_remote_datasource.dart';
 import 'features/auth/data/repositories_impl/auth_repository_impl.dart';
@@ -17,15 +18,14 @@ import 'features/message/presentation/providers/message_provider.dart';
 
 import 'features/friends/data/datasources/remote/friends_remote_datasource.dart';
 import 'features/friends/data/repositories_impl/friends_repository_impl.dart';
-import 'features/friends/domain/usecases/accept_friend_request_usecase.dart';
-import 'features/friends/domain/usecases/delete_friendship_usecase.dart';
-import 'features/friends/domain/usecases/get_friend_requests_usecase.dart';
-import 'features/friends/domain/usecases/get_friends_usecase.dart';
+import 'features/friends/domain/usecases/add_contact_usecase.dart';
+import 'features/friends/domain/usecases/delete_contact_usecase.dart';
+import 'features/friends/domain/usecases/get_contacts_usecase.dart';
 import 'features/friends/domain/usecases/search_users_usecase.dart';
-import 'features/friends/domain/usecases/send_friend_request_usecase.dart';
 import 'features/friends/presentation/providers/friends_provider.dart';
 
 class InjectionContainer {
+  late final AuthSessionStore authSessionStore;
   late final HttpClient httpClient;
 
   // Auth
@@ -52,20 +52,22 @@ class InjectionContainer {
   late final FriendsRepositoryImpl friendsRepositoryImpl;
 
   late final SearchUsersUseCase searchUsersUseCase;
-  late final GetFriendsUseCase getFriendsUseCase;
-  late final GetFriendRequestsUseCase getFriendRequestsUseCase;
-  late final SendFriendRequestUseCase sendFriendRequestUseCase;
-  late final AcceptFriendRequestUseCase acceptFriendRequestUseCase;
-  late final DeleteFriendshipUseCase deleteFriendshipUseCase;
+  late final GetContactsUseCase getContactsUseCase;
+  late final AddContactUseCase addContactUseCase;
+  late final DeleteContactUseCase deleteContactUseCase;
 
   late final FriendsProvider friendsProvider;
 
   InjectionContainer() {
-    httpClient = HttpClient(http.Client());
+    authSessionStore = AuthSessionStore();
+    httpClient = HttpClient(http.Client(), authSessionStore);
 
     // Auth
     authRemoteDataSource = AuthRemoteDataSource(httpClient);
-    authRepositoryImpl = AuthRepositoryImpl(authRemoteDataSource);
+    authRepositoryImpl = AuthRepositoryImpl(
+      authRemoteDataSource,
+      authSessionStore,
+    );
 
     loginUseCase = LoginUseCase(authRepositoryImpl);
     registerUseCase = RegisterUseCase(authRepositoryImpl);
@@ -73,6 +75,7 @@ class InjectionContainer {
     authProvider = AuthProvider(
       loginUseCase: loginUseCase,
       registerUseCase: registerUseCase,
+      sessionStore: authSessionStore,
     );
 
     // Message
@@ -94,21 +97,15 @@ class InjectionContainer {
     friendsRepositoryImpl = FriendsRepositoryImpl(friendsRemoteDataSource);
 
     searchUsersUseCase = SearchUsersUseCase(friendsRepositoryImpl);
-    getFriendsUseCase = GetFriendsUseCase(friendsRepositoryImpl);
-    getFriendRequestsUseCase = GetFriendRequestsUseCase(friendsRepositoryImpl);
-    sendFriendRequestUseCase = SendFriendRequestUseCase(friendsRepositoryImpl);
-    acceptFriendRequestUseCase = AcceptFriendRequestUseCase(
-      friendsRepositoryImpl,
-    );
-    deleteFriendshipUseCase = DeleteFriendshipUseCase(friendsRepositoryImpl);
+    getContactsUseCase = GetContactsUseCase(friendsRepositoryImpl);
+    addContactUseCase = AddContactUseCase(friendsRepositoryImpl);
+    deleteContactUseCase = DeleteContactUseCase(friendsRepositoryImpl);
 
     friendsProvider = FriendsProvider(
       searchUsersUseCase: searchUsersUseCase,
-      getFriendsUseCase: getFriendsUseCase,
-      getFriendRequestsUseCase: getFriendRequestsUseCase,
-      sendFriendRequestUseCase: sendFriendRequestUseCase,
-      acceptFriendRequestUseCase: acceptFriendRequestUseCase,
-      deleteFriendshipUseCase: deleteFriendshipUseCase,
+      getContactsUseCase: getContactsUseCase,
+      addContactUseCase: addContactUseCase,
+      deleteContactUseCase: deleteContactUseCase,
     );
   }
 }

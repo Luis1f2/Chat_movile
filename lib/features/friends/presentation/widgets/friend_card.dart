@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/friendship.dart';
+import '../../domain/entities/contact.dart';
 
 class FriendCard extends StatelessWidget {
-  final Friendship friendship;
+  final Contact contact;
   final VoidCallback onMessage;
   final VoidCallback onDelete;
   final bool isLoading;
 
   const FriendCard({
     super.key,
-    required this.friendship,
+    required this.contact,
     required this.onMessage,
     required this.onDelete,
     this.isLoading = false,
@@ -20,8 +20,8 @@ class FriendCard extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: const CircleAvatar(child: Icon(Icons.person)),
-        title: Text('Amistad #${friendship.id}'),
-        subtitle: Text('Estado: ${friendship.status}'),
+        title: Text(contact.username),
+        subtitle: Text('ID de contacto: ${contact.id}'),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -34,7 +34,7 @@ class FriendCard extends StatelessWidget {
               icon: const Icon(Icons.delete_outline),
               color: Theme.of(context).colorScheme.error,
               onPressed: isLoading ? null : onDelete,
-              tooltip: 'Eliminar amistad',
+              tooltip: 'Eliminar',
             ),
           ],
         ),

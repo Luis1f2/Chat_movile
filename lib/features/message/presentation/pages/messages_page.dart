@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/message_provider.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
 import '../widgets/message_card.dart';
 
 class MessagesPage extends StatefulWidget {
@@ -24,8 +23,12 @@ class _MessagesPageState extends State<MessagesPage> {
     super.initState();
 
     Future.microtask(() {
-      final userId = context.read<AuthProvider>().user?.id;
-      context.read<MessageProvider>().loadMessages(userId: userId);
+      final currentReceiverId = receiverId;
+      if (currentReceiverId != null && mounted) {
+        context.read<MessageProvider>().loadMessages(
+          contactUserId: currentReceiverId,
+        );
+      }
     });
   }
 
@@ -36,21 +39,21 @@ class _MessagesPageState extends State<MessagesPage> {
   }
 
   Future<void> _sendMessage() async {
-    final senderId = context.read<AuthProvider>().user?.id;
     final content = contentController.text.trim();
     final currentReceiverId = receiverId;
 
-    if (senderId == null || currentReceiverId == null || content.isEmpty) {
+    if (currentReceiverId == null || content.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Error: No se pudo identificar el remitente, destinatario, o el mensaje está vacío.'),
+          content: Text(
+            'Error: No se pudo identificar el remitente, destinatario, o el mensaje está vacío.',
+          ),
         ),
       );
       return;
     }
 
     final success = await context.read<MessageProvider>().createMessage(
-      senderId: senderId,
       receiverId: currentReceiverId,
       content: content,
     );
@@ -61,9 +64,7 @@ class _MessagesPageState extends State<MessagesPage> {
       contentController.clear();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Mensaje enviado correctamente.'),
-        ),
+        const SnackBar(content: Text('Mensaje enviado correctamente.')),
       );
     }
   }
@@ -80,8 +81,10 @@ class _MessagesPageState extends State<MessagesPage> {
             onPressed: provider.isLoading
                 ? null
                 : () {
-                    final userId = context.read<AuthProvider>().user?.id;
-                    provider.loadMessages(userId: userId);
+                    final currentReceiverId = receiverId;
+                    if (currentReceiverId != null) {
+                      provider.loadMessages(contactUserId: currentReceiverId);
+                    }
                   },
             icon: const Icon(Icons.refresh),
           ),

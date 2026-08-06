@@ -5,15 +5,7 @@ class CreateMessageUseCase {
 
   CreateMessageUseCase(this.repository);
 
-  Future<void> call({
-    required int senderId,
-    required int receiverId,
-    required String content,
-  }) {
-    return repository.createMessage(
-      senderId: senderId,
-      receiverId: receiverId,
-      content: content,
-    );
+  Future<void> call({required int receiverId, required String content}) {
+    return repository.createMessage(receiverId: receiverId, content: content);
   }
 }

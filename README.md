@@ -1,6 +1,6 @@
 # App de Mensajería
 
-Esta aplicación es el proyecto de evaluación de mensajería implementado en Flutter.
+Esta aplicación es el proyecto de evaluación de mensajería implementado en Flutter, ahora integrado con la API Go real en producción.
 
 ## Arquitectura
 
@@ -14,58 +14,41 @@ El proyecto sigue los siguientes principios de arquitectura y diseño:
   - **View:** Páginas y Widgets de Flutter.
   - **ViewModel:** Providers (extienden de `ChangeNotifier`) que exponen el estado a la vista.
 
-## Estructura de Carpetas
+## API y Configuración
 
-```text
-lib/
-├── core/
-│   ├── constants/
-│   │   └── api_constants.dart
-│   └── http_client.dart
-├── features/
-│   ├── auth/
-│   ├── friends/
-│   └── message/
-├── shared/
-│   └── theme/
-├── app.dart
-├── injection_container.dart
-└── main.dart
-```
-
-## Dependencias Principales
-
-- `provider`: Manejo de estado inyectando los ViewModels.
-- `http`: Cliente para consumir la API REST.
-
-## Configuración
+La aplicación consume la API real desplegada en Render:
+**API Desplegada:** `https://api-chat-h1dr.onrender.com`
 
 La URL base de la API está configurada usando variables de entorno de Dart (`--dart-define`).
-Por defecto usa `http://10.0.2.2:8080` que es el localhost desde un emulador de Android.
 
-Para cambiarla al ejecutar:
+Para ejecutar con la URL predeterminada o sobrescribirla:
 ```bash
-flutter run --dart-define=API_BASE_URL=http://tu-ip-o-dominio:8080
+flutter run --dart-define=API_BASE_URL=https://api-chat-h1dr.onrender.com
 ```
+
+### JWT y Authorization
+La aplicación guarda el JSON Web Token (JWT) devuelto tras un inicio de sesión exitoso. Para todas las rutas protegidas, el cliente HTTP inyecta de forma automática el header:
+`Authorization: Bearer <token>`
 
 ## Flujos Principales
 
-1. **Flujo de Autenticación:** Permite login y registro. Una vez autenticado el estado se retiene en `AuthProvider` y se navega a `/friends`.
-2. **Flujo de Amigos:** Lista las amistades actuales, solicitudes pendientes, y permite buscar usuarios para enviarles solicitud (demostrando `GET`, `POST`, `PUT`, `DELETE`).
-3. **Flujo de Mensajes:** Desde un amigo se puede navegar al chat con ese usuario. El `senderId` se inyecta desde la sesión, evitando que el usuario deba escribirlo manualmente.
+1. **Flujo de Autenticación:** Permite login y registro. Una vez autenticado, el token JWT se guarda en memoria mediante `AuthSessionStore` y se navega a `/friends`.
+2. **Flujo de Contactos:** Lista directamente a los contactos del usuario. Permite buscar usuarios en la red global de la API por su `username` y agregarlos como contactos de forma directa (sin solicitudes pendientes).
+3. **Flujo de Mensajes:** Desde un contacto se puede navegar a una conversación con ese usuario. No es necesario enviar el `sender_id`, ya que la API lo extrae del JWT de forma segura.
 
-## Endpoints
+## Endpoints Consumidos
 
+**Públicos:**
 - `POST /users/login` (Login)
 - `POST /users` (Registro)
-- `GET /users/search?username=...` (Buscar usuario)
-- `GET /friendships` (Amigos aceptados)
-- `GET /friendships/requests` (Solicitudes pendientes)
-- `POST /friendships` (Enviar solicitud)
-- `PUT /friendships/:id/accept` (Aceptar solicitud)
-- `DELETE /friendships/:id` (Eliminar amigo o rechazar/cancelar solicitud)
-- `GET /messages` (Consultar mensajes)
-- `POST /messages` (Enviar mensaje)
+
+**Protegidos (Requieren JWT):**
+- `GET /users/search?username=...` (Buscar usuario en la red)
+- `GET /contacts` (Lista de contactos del usuario actual)
+- `POST /contacts` (Agregar contacto enviando `contact_user_id`)
+- `DELETE /contacts/:id` (Eliminar contacto usando su ID de registro)
+- `GET /messages/conversation/:contactUserId` (Consultar conversación con un contacto)
+- `POST /messages` (Enviar mensaje enviando `receiver_id` y `content`)
 
 ## Comandos Útiles
 

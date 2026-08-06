@@ -3,12 +3,18 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/usecases/login_usecase.dart';
 import '../../domain/usecases/register_usecase.dart';
+import '../../../../core/session/auth_session_store.dart';
 
 class AuthProvider extends ChangeNotifier {
   final LoginUseCase loginUseCase;
   final RegisterUseCase registerUseCase;
+  final AuthSessionStore sessionStore;
 
-  AuthProvider({required this.loginUseCase, required this.registerUseCase});
+  AuthProvider({
+    required this.loginUseCase,
+    required this.registerUseCase,
+    required this.sessionStore,
+  });
 
   bool isLoading = false;
   String? errorMessage;
@@ -19,6 +25,12 @@ class AuthProvider extends ChangeNotifier {
     errorMessage = null;
     successMessage = null;
     notifyListeners();
+  }
+
+  void logout() {
+    user = null;
+    sessionStore.clear();
+    clearMessages();
   }
 
   Future<bool> login({
@@ -113,6 +125,10 @@ class AuthProvider extends ChangeNotifier {
 
     if (message.contains('500')) {
       return 'Error interno del servidor.';
+    }
+
+    if (error is Exception && error.toString().contains('ApiException')) {
+      return error.toString();
     }
 
     return 'Ocurrió un error inesperado. Intenta nuevamente.';

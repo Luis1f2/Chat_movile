@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:proyecto_movil/core/errors/api_exception.dart';
 
 import '../../domain/entities/message.dart';
 import '../../domain/usecase/create_message_usecase.dart';
@@ -23,11 +24,14 @@ class MessageProvider extends ChangeNotifier {
   List<Message> messages = [];
   Message? selectedMessage;
 
-  Future<void> loadMessages({int? userId, bool showLoading = true}) async {
+  Future<void> loadMessages({
+    required int contactUserId,
+    bool showLoading = true,
+  }) async {
     if (showLoading) _setLoading(true);
 
     try {
-      messages = await getMessagesUseCase(userId: userId);
+      messages = await getMessagesUseCase(contactUserId: contactUserId);
       errorMessage = null;
     } catch (e) {
       errorMessage = _mapError(e);
@@ -50,23 +54,18 @@ class MessageProvider extends ChangeNotifier {
   }
 
   Future<bool> createMessage({
-    required int senderId,
     required int receiverId,
     required String content,
   }) async {
     _setLoading(true);
 
     try {
-      await createMessageUseCase(
-        senderId: senderId,
-        receiverId: receiverId,
-        content: content,
-      );
+      await createMessageUseCase(receiverId: receiverId, content: content);
 
       successMessage = 'Mensaje enviado correctamente.';
       errorMessage = null;
 
-      await loadMessages(userId: senderId, showLoading: false);
+      await loadMessages(contactUserId: receiverId, showLoading: false);
 
       _setLoading(false);
       return true;
@@ -77,6 +76,15 @@ class MessageProvider extends ChangeNotifier {
       _setLoading(false);
       return false;
     }
+  }
+
+  void reset() {
+    isLoading = false;
+    errorMessage = null;
+    successMessage = null;
+    messages = [];
+    selectedMessage = null;
+    notifyListeners();
   }
 
   void clearMessages() {
@@ -91,27 +99,27 @@ class MessageProvider extends ChangeNotifier {
   }
 
   String _mapError(Object error) {
-    final message = error.toString().toLowerCase();
-
-    if (message.contains('xmlhttprequest') ||
-        message.contains('failed to fetch') ||
-        message.contains('connection') ||
-        message.contains('network')) {
-      return 'No se pudo conectar con la API. Verifica que el backend esté encendido.';
+    if (error is ApiException) {
+      switch (error.statusCode) {
+        case 400:
+          return error.message;
+        case 401:
+          return 'Tu sesión expiró o no es válida. Inicia sesión nuevamente.';
+        case 404:
+          return 'Mensaje o conversación no encontrados.';
+        case 500:
+          return 'Error interno del servidor al procesar mensajes.';
+        case 0:
+          return 'No se pudo conectar con la API. Verifica tu conexión.';
+        default:
+          return 'Error del servidor: ${error.message}';
+      }
     }
 
-    if (message.contains('400')) {
-      return 'Datos inválidos. Revisa los IDs y el contenido del mensaje.';
+    if (error is FormatException) {
+      return 'La respuesta de la API no tiene el formato esperado.';
     }
 
-    if (message.contains('404')) {
-      return 'Mensaje no encontrado.';
-    }
-
-    if (message.contains('500')) {
-      return 'Error interno del servidor al procesar mensajes.';
-    }
-
-    return 'Ocurrió un error al procesar mensajes.';
+    return 'Ocurrió un error al procesar mensajes: $error';
   }
 }

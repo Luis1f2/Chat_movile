@@ -1,13 +1,13 @@
 import '../../../../../core/constants/api_constants.dart';
 import '../../../../../core/http_client.dart';
-import '../../models/user_model.dart';
+import '../../models/auth_response_model.dart';
 
 class AuthRemoteDataSource {
   final HttpClient httpClient;
 
   AuthRemoteDataSource(this.httpClient);
 
-  Future<UserModel> login({
+  Future<AuthResponseModel> login({
     required String username,
     required String password,
   }) async {
@@ -16,7 +16,7 @@ class AuthRemoteDataSource {
       body: {'username': username, 'password': password},
     );
 
-    return UserModel.fromJson(response['user']);
+    return AuthResponseModel.fromJson(response);
   }
 
   Future<void> register({

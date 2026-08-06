@@ -1,5 +1,5 @@
+import '../../domain/entities/contact.dart';
 import '../../domain/entities/friend_user.dart';
-import '../../domain/entities/friendship.dart';
 import '../../domain/repositories/friends_repository.dart';
 import '../datasources/remote/friends_remote_datasource.dart';
 
@@ -14,27 +14,17 @@ class FriendsRepositoryImpl implements FriendsRepository {
   }
 
   @override
-  Future<List<Friendship>> getFriends() {
-    return remoteDataSource.getFriends();
+  Future<List<Contact>> getContacts() {
+    return remoteDataSource.getContacts();
   }
 
   @override
-  Future<List<Friendship>> getFriendRequests() {
-    return remoteDataSource.getFriendRequests();
+  Future<Contact> addContact(int contactUserId) {
+    return remoteDataSource.addContact(contactUserId);
   }
 
   @override
-  Future<Friendship> sendFriendRequest(int receiverId) {
-    return remoteDataSource.sendFriendRequest(receiverId);
-  }
-
-  @override
-  Future<Friendship> acceptFriendRequest(int friendshipId) {
-    return remoteDataSource.acceptFriendRequest(friendshipId);
-  }
-
-  @override
-  Future<void> deleteFriendship(int friendshipId) {
-    return remoteDataSource.deleteFriendship(friendshipId);
+  Future<void> deleteContact(int contactId) {
+    return remoteDataSource.deleteContact(contactId);
   }
 }

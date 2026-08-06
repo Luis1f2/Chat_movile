@@ -9,12 +9,10 @@ class MessageRepositoryImpl implements MessageRepository {
 
   @override
   Future<void> createMessage({
-    required int senderId,
     required int receiverId,
     required String content,
   }) {
     return remoteDataSource.createMessage(
-      senderId: senderId,
       receiverId: receiverId,
       content: content,
     );
@@ -26,7 +24,7 @@ class MessageRepositoryImpl implements MessageRepository {
   }
 
   @override
-  Future<List<Message>> getMessages({int? userId}) {
-    return remoteDataSource.getMessages(userId: userId);
+  Future<List<Message>> getMessages({required int contactUserId}) {
+    return remoteDataSource.getMessages(contactUserId: contactUserId);
   }
 }
