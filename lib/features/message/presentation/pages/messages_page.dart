@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/message_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../widgets/message_card.dart';
 
 class MessagesPage extends StatefulWidget {
@@ -14,46 +15,45 @@ class MessagesPage extends StatefulWidget {
 }
 
 class _MessagesPageState extends State<MessagesPage> {
-  final senderIdController = TextEditingController();
-  final receiverIdController = TextEditingController();
   final contentController = TextEditingController();
+
+  int? get receiverId => ModalRoute.of(context)?.settings.arguments as int?;
 
   @override
   void initState() {
     super.initState();
 
     Future.microtask(() {
-      context.read<MessageProvider>().loadMessages();
+      final userId = context.read<AuthProvider>().user?.id;
+      context.read<MessageProvider>().loadMessages(userId: userId);
     });
   }
 
   @override
   void dispose() {
-    senderIdController.dispose();
-    receiverIdController.dispose();
     contentController.dispose();
     super.dispose();
   }
 
   Future<void> _sendMessage() async {
-    final senderId = int.tryParse(senderIdController.text.trim());
-    final receiverId = int.tryParse(receiverIdController.text.trim());
+    final senderId = context.read<AuthProvider>().user?.id;
     final content = contentController.text.trim();
+    final currentReceiverId = receiverId;
 
-    if (senderId == null || receiverId == null || content.isEmpty) {
+    if (senderId == null || currentReceiverId == null || content.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Completa sender_id, receiver_id y mensaje.'),
+          content: Text('Error: No se pudo identificar el remitente, destinatario, o el mensaje está vacío.'),
         ),
       );
       return;
     }
 
     final success = await context.read<MessageProvider>().createMessage(
-          senderId: senderId,
-          receiverId: receiverId,
-          content: content,
-        );
+      senderId: senderId,
+      receiverId: currentReceiverId,
+      content: content,
+    );
 
     if (!mounted) return;
 
@@ -74,13 +74,14 @@ class _MessagesPageState extends State<MessagesPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mensajes'),
+        title: Text('Chat con usuario #$receiverId'),
         actions: [
           IconButton(
             onPressed: provider.isLoading
                 ? null
                 : () {
-                    provider.loadMessages();
+                    final userId = context.read<AuthProvider>().user?.id;
+                    provider.loadMessages(userId: userId);
                   },
             icon: const Icon(Icons.refresh),
           ),
@@ -98,31 +99,6 @@ class _MessagesPageState extends State<MessagesPage> {
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: senderIdController,
-                              keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                labelText: 'Sender ID',
-                                prefixIcon: Icon(Icons.person_outline),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: TextField(
-                              controller: receiverIdController,
-                              keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                labelText: 'Receiver ID',
-                                prefixIcon: Icon(Icons.person_add_alt),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: contentController,
@@ -170,9 +146,7 @@ class _MessagesPageState extends State<MessagesPage> {
 
             Expanded(
               child: provider.messages.isEmpty && !provider.isLoading
-                  ? const Center(
-                      child: Text('No hay mensajes para mostrar.'),
-                    )
+                  ? const Center(child: Text('No hay mensajes para mostrar.'))
                   : ListView.builder(
                       padding: const EdgeInsets.all(16),
                       itemCount: provider.messages.length,

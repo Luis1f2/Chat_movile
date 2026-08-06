@@ -49,15 +49,10 @@ class _RegisterPageState extends State<RegisterPage> {
 
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Usuario registrado correctamente.'),
-        ),
+        const SnackBar(content: Text('Usuario registrado correctamente.')),
       );
 
-      Navigator.pushReplacementNamed(
-        context,
-        LoginPage.routeName,
-      );
+      Navigator.pushReplacementNamed(context, LoginPage.routeName);
     }
   }
 
@@ -69,9 +64,7 @@ class _RegisterPageState extends State<RegisterPage> {
       isLoading: authProvider.isLoading,
       message: 'Creando usuario...',
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Registro'),
-        ),
+        appBar: AppBar(title: const Text('Registro')),
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -86,10 +79,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
-                            Icons.person_add_alt_1_rounded,
-                            size: 64,
-                          ),
+                          const Icon(Icons.person_add_alt_1_rounded, size: 64),
                           const SizedBox(height: 16),
                           Text(
                             'Crear cuenta',
@@ -223,8 +213,9 @@ class _RegisterPageState extends State<RegisterPage> {
                           SizedBox(
                             width: double.infinity,
                             child: FilledButton(
-                              onPressed:
-                                  authProvider.isLoading ? null : _submit,
+                              onPressed: authProvider.isLoading
+                                  ? null
+                                  : _submit,
                               child: const Text('Crear cuenta'),
                             ),
                           ),
@@ -234,7 +225,9 @@ class _RegisterPageState extends State<RegisterPage> {
                             onPressed: authProvider.isLoading
                                 ? null
                                 : () {
-                                    context.read<AuthProvider>().clearMessages();
+                                    context
+                                        .read<AuthProvider>()
+                                        .clearMessages();
 
                                     Navigator.pushReplacementNamed(
                                       context,

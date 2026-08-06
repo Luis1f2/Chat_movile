@@ -23,10 +23,8 @@ class MessageProvider extends ChangeNotifier {
   List<Message> messages = [];
   Message? selectedMessage;
 
-  Future<void> loadMessages({
-    int? userId,
-  }) async {
-    _setLoading(true);
+  Future<void> loadMessages({int? userId, bool showLoading = true}) async {
+    if (showLoading) _setLoading(true);
 
     try {
       messages = await getMessagesUseCase(userId: userId);
@@ -35,7 +33,7 @@ class MessageProvider extends ChangeNotifier {
       errorMessage = _mapError(e);
     }
 
-    _setLoading(false);
+    if (showLoading) _setLoading(false);
   }
 
   Future<void> getMessageById(int id) async {
@@ -68,7 +66,7 @@ class MessageProvider extends ChangeNotifier {
       successMessage = 'Mensaje enviado correctamente.';
       errorMessage = null;
 
-      await loadMessages(userId: senderId);
+      await loadMessages(userId: senderId, showLoading: false);
 
       _setLoading(false);
       return true;

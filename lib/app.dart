@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/auth/presentation/pages/register_page.dart';
+import 'features/friends/presentation/pages/friends_page.dart';
+import 'features/message/presentation/pages/messages_page.dart';
 
 import 'shared/theme/theme.dart';
 import 'shared/theme/util.dart';
@@ -12,11 +14,7 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = createTextTheme(
-      context,
-      'Roboto',
-      'Roboto',
-    );
+    final textTheme = createTextTheme(context, 'Roboto', 'Roboto');
 
     final materialTheme = MaterialTheme(textTheme);
 
@@ -38,6 +36,8 @@ class App extends StatelessWidget {
       routes: {
         LoginPage.routeName: (_) => const LoginPage(),
         RegisterPage.routeName: (_) => const RegisterPage(),
+        FriendsPage.routeName: (_) => const FriendsPage(),
+        MessagesPage.routeName: (_) => const MessagesPage(),
       },
     );
   }

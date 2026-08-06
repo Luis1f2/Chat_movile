@@ -8,24 +8,12 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this.remoteDataSource);
 
   @override
-  Future<User> login({
-    required String username,
-    required String password,
-  }) {
-    return remoteDataSource.login(
-      username: username,
-      password: password,
-    );
+  Future<User> login({required String username, required String password}) {
+    return remoteDataSource.login(username: username, password: password);
   }
 
   @override
-  Future<void> register({
-    required String username,
-    required String password,
-  }) {
-    return remoteDataSource.register(
-      username: username,
-      password: password,
-    );
+  Future<void> register({required String username, required String password}) {
+    return remoteDataSource.register(username: username, password: password);
   }
 }

@@ -13,10 +13,7 @@ class AuthRemoteDataSource {
   }) async {
     final response = await httpClient.post(
       ApiConstants.login,
-      body: {
-        'username': username,
-        'password': password,
-      },
+      body: {'username': username, 'password': password},
     );
 
     return UserModel.fromJson(response['user']);
@@ -28,10 +25,7 @@ class AuthRemoteDataSource {
   }) async {
     await httpClient.post(
       ApiConstants.register,
-      body: {
-        'username': username,
-        'password': password,
-      },
+      body: {'username': username, 'password': password},
     );
   }
 }

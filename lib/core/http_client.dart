@@ -9,9 +9,7 @@ class HttpClient {
   Future<Map<String, dynamic>> get(String url) async {
     final response = await client.get(
       Uri.parse(url),
-      headers: {
-        'Accept': 'application/json',
-      },
+      headers: {'Accept': 'application/json'},
     );
 
     return _handleResponse(response);
@@ -28,6 +26,31 @@ class HttpClient {
         'Accept': 'application/json',
       },
       body: jsonEncode(body),
+    );
+
+    return _handleResponse(response);
+  }
+
+  Future<Map<String, dynamic>> put(
+    String url, {
+    Map<String, dynamic>? body,
+  }) async {
+    final response = await client.put(
+      Uri.parse(url),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: body != null ? jsonEncode(body) : null,
+    );
+
+    return _handleResponse(response);
+  }
+
+  Future<Map<String, dynamic>> delete(String url) async {
+    final response = await client.delete(
+      Uri.parse(url),
+      headers: {'Accept': 'application/json'},
     );
 
     return _handleResponse(response);

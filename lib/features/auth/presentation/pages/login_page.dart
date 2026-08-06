@@ -46,13 +46,10 @@ class _LoginPageState extends State<LoginPage> {
 
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Inicio de sesión correcto.'),
-        ),
+        const SnackBar(content: Text('Inicio de sesión correcto.')),
       );
 
-      // Cuando tengas el CRUD de mensajes:
-      // Navigator.pushReplacementNamed(context, '/messages');
+      Navigator.pushReplacementNamed(context, '/friends');
     }
   }
 
@@ -78,10 +75,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
-                            Icons.chat_bubble_rounded,
-                            size: 64,
-                          ),
+                          const Icon(Icons.chat_bubble_rounded, size: 64),
                           const SizedBox(height: 16),
                           Text(
                             'Mensajería',
@@ -174,8 +168,9 @@ class _LoginPageState extends State<LoginPage> {
                           SizedBox(
                             width: double.infinity,
                             child: FilledButton(
-                              onPressed:
-                                  authProvider.isLoading ? null : _submit,
+                              onPressed: authProvider.isLoading
+                                  ? null
+                                  : _submit,
                               child: const Text('Iniciar sesión'),
                             ),
                           ),
@@ -185,7 +180,9 @@ class _LoginPageState extends State<LoginPage> {
                             onPressed: authProvider.isLoading
                                 ? null
                                 : () {
-                                    context.read<AuthProvider>().clearMessages();
+                                    context
+                                        .read<AuthProvider>()
+                                        .clearMessages();
 
                                     Navigator.pushNamed(
                                       context,

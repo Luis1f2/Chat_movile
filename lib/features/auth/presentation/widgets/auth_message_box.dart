@@ -4,11 +4,7 @@ class AuthMessageBox extends StatelessWidget {
   final String message;
   final bool isError;
 
-  const AuthMessageBox({
-    super.key,
-    required this.message,
-    this.isError = true,
-  });
+  const AuthMessageBox({super.key, required this.message, this.isError = true});
 
   @override
   Widget build(BuildContext context) {

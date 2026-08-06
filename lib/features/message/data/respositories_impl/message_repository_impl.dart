@@ -26,9 +26,7 @@ class MessageRepositoryImpl implements MessageRepository {
   }
 
   @override
-  Future<List<Message>> getMessages({
-    int? userId,
-  }) {
+  Future<List<Message>> getMessages({int? userId}) {
     return remoteDataSource.getMessages(userId: userId);
   }
 }

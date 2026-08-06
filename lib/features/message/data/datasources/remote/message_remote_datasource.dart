@@ -23,16 +23,12 @@ class MessageRemoteDataSource {
   }
 
   Future<MessageModel> getMessageById(int id) async {
-    final response = await httpClient.get(
-      '${ApiConstants.messages}/$id',
-    );
+    final response = await httpClient.get('${ApiConstants.messages}/$id');
 
     return MessageModel.fromJson(response['message']);
   }
 
-  Future<List<MessageModel>> getMessages({
-    int? userId,
-  }) async {
+  Future<List<MessageModel>> getMessages({int? userId}) async {
     final url = userId == null
         ? '${ApiConstants.messages}/poll'
         : '${ApiConstants.messages}/poll?user_id=$userId';

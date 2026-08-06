@@ -8,10 +8,7 @@ class AuthProvider extends ChangeNotifier {
   final LoginUseCase loginUseCase;
   final RegisterUseCase registerUseCase;
 
-  AuthProvider({
-    required this.loginUseCase,
-    required this.registerUseCase,
-  });
+  AuthProvider({required this.loginUseCase, required this.registerUseCase});
 
   bool isLoading = false;
   String? errorMessage;
@@ -31,10 +28,7 @@ class AuthProvider extends ChangeNotifier {
     _setLoading(true);
 
     try {
-      user = await loginUseCase(
-        username: username,
-        password: password,
-      );
+      user = await loginUseCase(username: username, password: password);
 
       errorMessage = null;
       successMessage = 'Inicio de sesión correcto.';
@@ -57,10 +51,7 @@ class AuthProvider extends ChangeNotifier {
     _setLoading(true);
 
     try {
-      await registerUseCase(
-        username: username,
-        password: password,
-      );
+      await registerUseCase(username: username, password: password);
 
       errorMessage = null;
       successMessage = 'Usuario registrado correctamente.';

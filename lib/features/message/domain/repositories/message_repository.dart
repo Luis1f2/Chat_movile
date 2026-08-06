@@ -9,7 +9,5 @@ abstract class MessageRepository {
 
   Future<Message> getMessageById(int id);
 
-  Future<List<Message>> getMessages({
-    int? userId,
-  });
+  Future<List<Message>> getMessages({int? userId});
 }

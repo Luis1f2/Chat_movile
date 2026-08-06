@@ -6,9 +6,7 @@ class GetMessagesUseCase {
 
   GetMessagesUseCase(this.repository);
 
-  Future<List<Message>> call({
-    int? userId,
-  }) {
+  Future<List<Message>> call({int? userId}) {
     return repository.getMessages(userId: userId);
   }
 }

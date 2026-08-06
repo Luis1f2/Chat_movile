@@ -5,13 +5,7 @@ class RegisterUseCase {
 
   RegisterUseCase(this.repository);
 
-  Future<void> call({
-    required String username,
-    required String password,
-  }) {
-    return repository.register(
-      username: username,
-      password: password,
-    );
+  Future<void> call({required String username, required String password}) {
+    return repository.register(username: username, password: password);
   }
 }
